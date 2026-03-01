@@ -31,7 +31,7 @@ function speak(text) {
 
 toggleSpeechBtn.addEventListener("click", () => {
   autoSpeech = !autoSpeech;
-  toggleSpeechBtn.textContent = `Toggle Auto Speech: ${autoSpeech ? "ON" : "OFF"}`;
+  toggleSpeechBtn.textContent = `Speech: ${autoSpeech ? "ON" : "OFF"}`;
   toggleSpeechBtn.classList.toggle("off", !autoSpeech);
 });
 
@@ -143,6 +143,7 @@ function classifySign(landmarks) {
     dist(wrist, pinkyTip);
 
   const extendedThresh = 0.02;
+  const curledThresh = 0.01;
   const openPalmThresh = 0.4;
 
   const isIndexUp =
@@ -151,14 +152,18 @@ function classifySign(landmarks) {
     ringExtended < extendedThresh &&
     pinkyExtended < extendedThresh;
 
-  const fingersExtendedCount = [
+  const nonThumbExtended = [
     indexExtended > extendedThresh,
     middleExtended > extendedThresh,
     ringExtended > extendedThresh,
     pinkyExtended > extendedThresh,
-  ].filter(Boolean).length;
+  ];
+  const fingersExtendedCount = nonThumbExtended.filter(Boolean).length;
 
-  // NEW: THUMBS UP for HELP
+  const thumbIsExtended = dist(thumbTip, thumbMcp) > 0.1;
+  const allFourFingersOpen = nonThumbExtended.every(Boolean);
+
+  // HELP: THUMBS UP
   // thumb higher (smaller y) than finger bases, other fingers mostly curled
   const isThumbsUp =
     thumbTip.y < indexMcp.y &&
@@ -166,17 +171,69 @@ function classifySign(landmarks) {
     thumbTip.y < ringMcp.y &&
     thumbTip.y < pinkyMcp.y &&
     fingersExtendedCount <= 1 &&
-    dist(thumbTip, thumbMcp) > 0.1;
+    thumbIsExtended;
+
+  // NO: THUMBS DOWN
+  const isThumbsDown =
+    thumbTip.y > indexMcp.y &&
+    thumbTip.y > middleMcp.y &&
+    thumbTip.y > ringMcp.y &&
+    thumbTip.y > pinkyMcp.y &&
+    fingersExtendedCount <= 1 &&
+    thumbIsExtended;
+
+  // YES: 3 fingers open (thumb closed)
+  const isYesThreeFingers = fingersExtendedCount === 3 && !thumbIsExtended;
+
+  // CALL: 4 fingers open (thumb closed)
+  const isCallFourFingers = allFourFingersOpen && !thumbIsExtended;
+
+  // STOP: 5 fingers open (thumb open)
+  // Guard against OK sign by ensuring thumb-index are not pinched
+  const isStopFiveFingers = allFourFingersOpen && thumbIsExtended && thumbToIndex > 0.09;
+
+  // OK: thumb + index touching, other three extended
+  const isOkSign = thumbToIndex < 0.05 && fingersExtendedCount >= 3;
+
+  // PEACE: index + middle extended, ring + pinky curled
+  const isPeace =
+    indexExtended > extendedThresh &&
+    middleExtended > extendedThresh &&
+    ringExtended < curledThresh &&
+    pinkyExtended < curledThresh;
 
   let label = "Unknown";
   let confidence = 0.5;
 
+  // Order matters: detect more specific gestures first
   if (isThumbsUp) {
     label = "HELP";
     confidence = 0.9;
-  } else if (palmSpread > openPalmThresh && fingersExtendedCount >= 3) {
+  } else if (isThumbsDown) {
+    label = "NO";
+    confidence = 0.9;
+  } else if (isOkSign) {
+    label = "OK";
+    confidence = 0.86;
+  } else if (isStopFiveFingers) {
     label = "STOP";
-    confidence = 0.85;
+    confidence = 0.88;
+  } else if (isCallFourFingers) {
+    label = "CALL";
+    confidence = 0.86;
+  } else if (isYesThreeFingers) {
+    label = "YES";
+    confidence = 0.84;
+  } else if (isOkSign) {
+    label = "OK";
+    confidence = 0.86;
+  } else if (isPeace) {
+    label = "PEACE";
+    confidence = 0.84;
+  } else if (palmSpread > openPalmThresh && fingersExtendedCount >= 3 && thumbToIndex > 0.09) {
+    // Fallback STOP detection if hand is open but thumb detection fails
+    label = "STOP";
+    confidence = 0.78;
   } else if (thumbToIndex < 0.05 && fingersExtendedCount <= 2) {
     label = "WATER";
     confidence = 0.8;
@@ -215,9 +272,14 @@ function onResults(results) {
     if (label !== "Unknown" && label !== "No hand" && confidence > 0.7) {
       const phraseMap = {
         HELP: "I need help.",
+        YES: "Yes.",
+        NO: "No.",
         WATER: "I need water.",
         RESTROOM: "I need to use the restroom.",
         STOP: "Please stop.",
+        CALL: "Please call someone.",
+        OK: "Okay.",
+        PEACE: "Please wait.",
       };
       speak(phraseMap[label] || label);
     }
@@ -229,5 +291,31 @@ function onResults(results) {
   canvasCtx.restore();
 }
 
-// Start camera automatically on load
-startCamera();
+// Landing → App transition
+const landingEl = document.getElementById("landing");
+const appShellEl = document.getElementById("appShell");
+const startAppBtn = document.getElementById("startApp");
+const startAppHeroBtn = document.getElementById("startAppHero");
+const scrollInfoBtn = document.getElementById("scrollInfo");
+const gesturesInfoEl = document.getElementById("gesturesInfo");
+const landingGesturesEl = document.getElementById("landingGestures");
+
+function openApp() {
+  if (!landingEl || !appShellEl) return;
+  landingEl.classList.add("hidden");
+  appShellEl.classList.remove("hidden");
+  startCamera();
+}
+
+if (startAppBtn) startAppBtn.addEventListener("click", openApp);
+if (startAppHeroBtn) startAppHeroBtn.addEventListener("click", openApp);
+
+// Landing "View gestures" scrolls within landing (no camera prompt)
+if (scrollInfoBtn && landingGesturesEl) {
+  scrollInfoBtn.addEventListener("click", () => {
+    landingGesturesEl.scrollIntoView({ behavior: "smooth" });
+  });
+} else if (scrollInfoBtn && gesturesInfoEl) {
+  // Fallback if landing section isn't present
+  scrollInfoBtn.addEventListener("click", openApp);
+}

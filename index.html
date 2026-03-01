@@ -11,7 +11,263 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
 </head>
 <body>
-  <div class="shell">
+  <!-- Landing page -->
+  <div id="landing" class="landing">
+    <header class="landing-top">
+      <div class="landing-brand">
+        <div class="logo-circle">CB</div>
+        <div>
+          <div class="landing-title">The Communication Bridge</div>
+          <div class="landing-subtitle">Sign → Speech in real time, with just a camera.</div>
+        </div>
+      </div>
+
+      <nav class="landing-links" aria-label="Landing navigation">
+        <a href="#landingWhy">Why</a>
+        <a href="#landingHow">How it works</a>
+        <a href="#landingGestures">Gestures</a>
+        <a href="#landingFaq">FAQ</a>
+      </nav>
+
+      <div class="landing-top-actions">
+        <span class="pill">Hackathon Prototype · Browser‑only</span>
+        <button id="startApp" class="cta-primary">Start</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Speak urgent needs instantly.</h1>
+        <p class="lead">
+          A lightweight sign‑to‑speech web app for moments when speed matters — help, water, restroom, stop.
+          Works on a laptop or phone camera. No expensive hardware.
+        </p>
+
+        <div class="landing-actions">
+          <button id="startAppHero" class="cta-primary">Start Communication</button>
+          <button id="scrollInfo" class="cta-ghost">View supported gestures</button>
+        </div>
+
+        <div class="badges">
+          <span class="badge">On‑device processing</span>
+          <span class="badge">No server required</span>
+          <span class="badge">Emergency‑first phrases</span>
+        </div>
+
+        <div class="stat-grid" role="list" aria-label="Key highlights">
+          <div class="stat" role="listitem">
+            <div class="stat-k">Real‑time</div>
+            <div class="stat-v">Webcam + instant speech</div>
+          </div>
+          <div class="stat" role="listitem">
+            <div class="stat-k">Low setup</div>
+            <div class="stat-v">Open page → allow camera</div>
+          </div>
+          <div class="stat" role="listitem">
+            <div class="stat-k">Privacy</div>
+            <div class="stat-v">Video stays in your browser</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Preview card">
+        <div class="card">
+          <div class="card-tag">Live Preview</div>
+          <div class="card-video-sim">
+            <div class="scanline"></div>
+            <div class="hint">
+              Show a gesture<br />
+              <span class="hint-sub">Thumbs‑up = HELP</span>
+            </div>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Next phrase</span>
+            <span class="card-value">“I need help.”</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Camera</span>
+            <span class="card-badge">On device · Private</span>
+          </div>
+        </div>
+
+        <div class="mini-grid" aria-label="Quick phrases">
+          <div class="mini">HELP</div>
+          <div class="mini">WATER</div>
+          <div class="mini">RESTROOM</div>
+          <div class="mini">STOP</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="landingWhy" class="landing-section">
+      <div class="section-head">
+        <h2>Why this matters</h2>
+        <p>
+          In emergencies or everyday situations, a few words can be critical. This tool bridges the gap when
+          the other person doesn’t know sign language.
+        </p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature">
+          <div class="feature-title">Emergency‑first UX</div>
+          <div class="feature-text">Focused on short, high‑impact phrases that need fast delivery.</div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">Runs anywhere</div>
+          <div class="feature-text">Laptop webcam or mobile camera. No wearables, no sensors.</div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">Simple + lightweight</div>
+          <div class="feature-text">Hackathon‑friendly: minimal setup, fast demo, easy to extend.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="landingHow" class="landing-section">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>
+          The app detects a hand, measures landmark geometry, and converts recognized gestures into speech.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Camera input</div>
+            <div class="step-text">User gives permission; video stays on the device.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Hand landmarks</div>
+            <div class="step-text">MediaPipe extracts hand keypoints in real time.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Gesture → Speech</div>
+            <div class="step-text">Heuristics classify the pose; Web Speech speaks the phrase.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="landingGestures" class="landing-section">
+      <div class="section-head">
+        <h2>Supported gestures (demo set)</h2>
+        <p>Designed for reliability in a hackathon demo. You can swap gestures later for real ISL/ASL signs.</p>
+      </div>
+
+      <div class="gesture-grid">
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">HELP</span>
+            <span class="gesture-chip">Thumbs‑up</span>
+          </div>
+          <div class="gesture-desc">Thumb up, other fingers curled. App speaks “I need help.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">YES</span>
+            <span class="gesture-chip">3 fingers open</span>
+          </div>
+          <div class="gesture-desc">3 fingers open with thumb closed. App speaks “Yes.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">NO</span>
+            <span class="gesture-chip">Thumbs‑down</span>
+          </div>
+          <div class="gesture-desc">Thumb down, other fingers curled. App speaks “No.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">STOP</span>
+            <span class="gesture-chip">Open palm</span>
+          </div>
+          <div class="gesture-desc">5 fingers open (open palm). App speaks “Please stop.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">WATER</span>
+            <span class="gesture-chip">Pinch</span>
+          </div>
+          <div class="gesture-desc">Thumb and index fingertip touching. App speaks “I need water.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">OK</span>
+            <span class="gesture-chip">OK sign</span>
+          </div>
+          <div class="gesture-desc">Thumb + index touching with 3 fingers up. App speaks “Okay.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">RESTROOM</span>
+            <span class="gesture-chip">Index point</span>
+          </div>
+          <div class="gesture-desc">Index finger up, other fingers curled. App speaks “I need the restroom.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">CALL</span>
+            <span class="gesture-chip">4 fingers open</span>
+          </div>
+          <div class="gesture-desc">4 fingers open with thumb closed. App speaks “Please call someone.”</div>
+        </div>
+        <div class="gesture-card">
+          <div class="gesture-card-top">
+            <span class="gesture-tag">PEACE</span>
+            <span class="gesture-chip">V sign</span>
+          </div>
+          <div class="gesture-desc">Index + middle up, others curled. App speaks “Please wait.”</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="landingFaq" class="landing-section">
+      <div class="section-head">
+        <h2>FAQ</h2>
+        <p>Common hackathon questions.</p>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Do you store or upload the camera video?</summary>
+          <div class="faq-body">No. The video is processed in your browser. There’s no backend in this demo.</div>
+        </details>
+        <details>
+          <summary>Do I need internet?</summary>
+          <div class="faq-body">
+            You need internet to load the page and the MediaPipe libraries (CDN). After it loads, recognition runs locally.
+          </div>
+        </details>
+        <details>
+          <summary>Can this support full sign language?</summary>
+          <div class="faq-body">
+            Yes, but it requires a real classifier trained on more signs. This demo focuses on a small emergency phrase set.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="footer-left">© 2026 · The Communication Bridge</div>
+      <div class="footer-right">
+        <a href="#landingWhy">Why</a>
+        <a href="#landingHow">How</a>
+        <a href="#landingGestures">Gestures</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- App screen -->
+  <div id="appShell" class="shell hidden">
     <header class="topbar">
       <div class="brand">
         <div class="logo-circle">CB</div>
@@ -46,7 +302,7 @@
         </div>
       </section>
 
-      <aside class="panel side">
+      <aside class="panel side" id="gesturesInfo">
         <h2>Supported gestures</h2>
         <ul class="gesture-list">
           <li>
@@ -54,16 +310,36 @@
             <span class="gesture-desc">Thumbs‑up (thumb up, other fingers curled).</span>
           </li>
           <li>
+            <span class="gesture-tag">YES</span>
+            <span class="gesture-desc">3 fingers open (thumb closed).</span>
+          </li>
+          <li>
+            <span class="gesture-tag">NO</span>
+            <span class="gesture-desc">Thumbs‑down (thumb down, other fingers curled).</span>
+          </li>
+          <li>
             <span class="gesture-tag">STOP</span>
-            <span class="gesture-desc">Open palm facing the camera.</span>
+            <span class="gesture-desc">5 fingers open (open palm).</span>
           </li>
           <li>
             <span class="gesture-tag">WATER</span>
             <span class="gesture-desc">Thumb and index touching (pinch / tiny “OK”).</span>
           </li>
           <li>
+            <span class="gesture-tag">OK</span>
+            <span class="gesture-desc">Thumb + index touching with 3 fingers up.</span>
+          </li>
+          <li>
             <span class="gesture-tag">RESTROOM</span>
             <span class="gesture-desc">Index finger pointing, other fingers curled.</span>
+          </li>
+          <li>
+            <span class="gesture-tag">CALL</span>
+            <span class="gesture-desc">4 fingers open (thumb closed).</span>
+          </li>
+          <li>
+            <span class="gesture-tag">PEACE</span>
+            <span class="gesture-desc">V sign (index + middle up, other fingers curled).</span>
           </li>
         </ul>
 
